@@ -1,0 +1,559 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Item Dashboard</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f5f7fb;
+      --bg-accent: #e7eefc;
+      --card: rgba(255, 255, 255, 0.86);
+      --card-border: rgba(15, 23, 42, 0.08);
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --danger: #dc2626;
+      --danger-hover: #b91c1c;
+      --shadow: 0 24px 80px rgba(15, 23, 42, 0.12);
+      --radius: 24px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(37, 99, 235, 0.18), transparent 28%),
+        radial-gradient(circle at top right, rgba(14, 165, 233, 0.16), transparent 22%),
+        linear-gradient(180deg, #f8fbff 0%, var(--bg) 100%);
+    }
+
+    .shell {
+      width: min(1080px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 32px 0 48px;
+    }
+
+    .hero {
+      display: grid;
+      gap: 16px;
+      align-items: end;
+      margin-bottom: 24px;
+      padding: 28px;
+      border: 1px solid rgba(255, 255, 255, 0.7);
+      border-radius: 32px;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.88), rgba(255, 255, 255, 0.72));
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(16px);
+    }
+
+    .eyebrow {
+      margin: 0;
+      color: var(--primary);
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(2.1rem, 4vw, 3.8rem);
+      line-height: 0.98;
+      letter-spacing: -0.05em;
+    }
+
+    .subtitle {
+      margin: 0;
+      max-width: 70ch;
+      color: var(--muted);
+      font-size: 1rem;
+      line-height: 1.6;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1.2fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .panel {
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius);
+      background: var(--card);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(14px);
+      overflow: hidden;
+    }
+
+    .panel-header {
+      padding: 22px 22px 0;
+    }
+
+    .panel-header h2 {
+      margin: 0 0 6px;
+      font-size: 1.2rem;
+      letter-spacing: -0.03em;
+    }
+
+    .panel-header p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+      line-height: 1.5;
+    }
+
+    .panel-body {
+      padding: 22px;
+    }
+
+    .form {
+      display: grid;
+      gap: 14px;
+    }
+
+    label {
+      display: grid;
+      gap: 8px;
+      font-size: 0.92rem;
+      font-weight: 600;
+    }
+
+    input,
+    textarea,
+    button {
+      font: inherit;
+    }
+
+    input,
+    textarea {
+      width: 100%;
+      border: 1px solid rgba(15, 23, 42, 0.12);
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.96);
+      color: var(--text);
+      padding: 14px 16px;
+      transition: border-color 150ms ease, box-shadow 150ms ease, transform 150ms ease;
+    }
+
+    textarea {
+      min-height: 120px;
+      resize: vertical;
+    }
+
+    input:focus,
+    textarea:focus {
+      outline: none;
+      border-color: rgba(37, 99, 235, 0.35);
+      box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+
+    button {
+      border: 0;
+      border-radius: 14px;
+      padding: 12px 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 150ms ease, background-color 150ms ease, opacity 150ms ease;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+    }
+
+    button:disabled {
+      cursor: wait;
+      opacity: 0.7;
+      transform: none;
+    }
+
+    .primary {
+      color: white;
+      background: linear-gradient(135deg, var(--primary), #3b82f6);
+      box-shadow: 0 14px 24px rgba(37, 99, 235, 0.22);
+    }
+
+    .primary:hover {
+      background: linear-gradient(135deg, var(--primary-hover), var(--primary));
+    }
+
+    .ghost {
+      color: var(--text);
+      background: rgba(15, 23, 42, 0.06);
+    }
+
+    .status {
+      min-height: 24px;
+      color: var(--muted);
+      font-size: 0.93rem;
+    }
+
+    .status.error {
+      color: var(--danger);
+    }
+
+    .list-panel .panel-body {
+      display: grid;
+      gap: 16px;
+    }
+
+    .items {
+      display: grid;
+      gap: 14px;
+    }
+
+    .item {
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      border-radius: 18px;
+      padding: 18px;
+      background: rgba(255, 255, 255, 0.88);
+      display: grid;
+      gap: 14px;
+      animation: rise 220ms ease both;
+    }
+
+    .item-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+      align-items: start;
+    }
+
+    .item h3 {
+      margin: 0;
+      font-size: 1.05rem;
+      letter-spacing: -0.02em;
+    }
+
+    .meta {
+      color: var(--muted);
+      font-size: 0.84rem;
+      word-break: break-word;
+    }
+
+    .description {
+      margin: 0;
+      color: #334155;
+      line-height: 1.55;
+      white-space: pre-wrap;
+    }
+
+    .danger {
+      color: white;
+      background: linear-gradient(135deg, var(--danger), #ef4444);
+      align-self: start;
+    }
+
+    .danger:hover {
+      background: linear-gradient(135deg, var(--danger-hover), var(--danger));
+    }
+
+    .empty {
+      border: 1px dashed rgba(100, 116, 139, 0.35);
+      border-radius: 18px;
+      padding: 24px;
+      color: var(--muted);
+      text-align: center;
+      background: rgba(255, 255, 255, 0.65);
+    }
+
+    @keyframes rise {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @media (max-width: 900px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+
+      .hero {
+        padding: 22px;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .shell {
+        width: min(100% - 20px, 1080px);
+        padding-top: 20px;
+      }
+
+      .panel-body,
+      .panel-header {
+        padding-left: 18px;
+        padding-right: 18px;
+      }
+
+      .item-head,
+      .actions {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      button {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <section class="hero">
+      <p class="eyebrow">Item Manager</p>
+      <h1>Track items with a lightweight single-page app.</h1>
+      <p class="subtitle">
+        Browse the current inventory, add new entries, and remove anything you no longer need.
+        Everything is fetched through the backend API, with nginx proxying /api traffic at the edge.
+      </p>
+    </section>
+
+    <section class="grid">
+      <article class="panel">
+        <div class="panel-header">
+          <h2>Add an item</h2>
+          <p>Submit a name and description to create a new item through <code>/api/items</code>.</p>
+        </div>
+        <div class="panel-body">
+          <form id="item-form" class="form" autocomplete="off">
+            <label>
+              Name
+              <input id="name" name="name" type="text" placeholder="Example: Server rack cable" required maxlength="120" />
+            </label>
+            <label>
+              Description
+              <textarea id="description" name="description" placeholder="Add a short description" required maxlength="1000"></textarea>
+            </label>
+            <div class="actions">
+              <button id="submit-button" class="primary" type="submit">Add item</button>
+              <button id="refresh-button" class="ghost" type="button">Refresh list</button>
+            </div>
+            <div id="form-status" class="status" aria-live="polite"></div>
+          </form>
+        </div>
+      </article>
+
+      <article class="panel list-panel">
+        <div class="panel-header">
+          <h2>Items</h2>
+          <p>Live data loaded from <code>/api/items</code>.</p>
+        </div>
+        <div class="panel-body">
+          <div id="list-status" class="status" aria-live="polite"></div>
+          <div id="items" class="items" aria-busy="false"></div>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <script>
+    const itemsNode = document.getElementById('items');
+    const listStatusNode = document.getElementById('list-status');
+    const formStatusNode = document.getElementById('form-status');
+    const formNode = document.getElementById('item-form');
+    const nameNode = document.getElementById('name');
+    const descriptionNode = document.getElementById('description');
+    const submitButtonNode = document.getElementById('submit-button');
+    const refreshButtonNode = document.getElementById('refresh-button');
+
+    const setStatus = (node, message, isError = false) => {
+      node.textContent = message;
+      node.classList.toggle('error', isError);
+    };
+
+    const escapeText = (value) => String(value ?? '');
+
+    const normalizeItems = (payload) => {
+      if (Array.isArray(payload)) {
+        return payload;
+      }
+
+      if (payload && Array.isArray(payload.items)) {
+        return payload.items;
+      }
+
+      return [];
+    };
+
+    const itemId = (item, index) => {
+      return item?.id ?? item?._id ?? item?.itemId ?? item?.uuid ?? index;
+    };
+
+    const renderItems = (items) => {
+      itemsNode.innerHTML = '';
+
+      if (!items.length) {
+        itemsNode.innerHTML = '<div class="empty">No items yet. Add the first one using the form.</div>';
+        return;
+      }
+
+      const fragment = document.createDocumentFragment();
+
+      items.forEach((item, index) => {
+        const card = document.createElement('article');
+        card.className = 'item';
+
+        const heading = document.createElement('div');
+        heading.className = 'item-head';
+
+        const titleBlock = document.createElement('div');
+
+        const title = document.createElement('h3');
+        title.textContent = escapeText(item?.name || 'Untitled item');
+
+        const meta = document.createElement('div');
+        meta.className = 'meta';
+        meta.textContent = `ID: ${escapeText(itemId(item, index))}`;
+
+        const description = document.createElement('p');
+        description.className = 'description';
+        description.textContent = escapeText(item?.description || 'No description provided.');
+
+        const deleteButton = document.createElement('button');
+        deleteButton.className = 'danger';
+        deleteButton.type = 'button';
+        deleteButton.textContent = 'Delete';
+        deleteButton.dataset.itemId = itemId(item, index);
+        deleteButton.addEventListener('click', () => deleteItem(itemId(item, index), deleteButton));
+
+        titleBlock.append(title, meta);
+        heading.append(titleBlock, deleteButton);
+        card.append(heading, description);
+        fragment.appendChild(card);
+      });
+
+      itemsNode.appendChild(fragment);
+    };
+
+    const fetchJson = async (url, options = {}) => {
+      const response = await fetch(url, {
+        headers: {
+          'Content-Type': 'application/json',
+          ...(options.headers || {}),
+        },
+        ...options,
+      });
+
+      if (!response.ok) {
+        const fallbackMessage = `${response.status} ${response.statusText}`;
+        let errorMessage = fallbackMessage;
+
+        try {
+          const payload = await response.json();
+          errorMessage = payload?.message || payload?.error || fallbackMessage;
+        } catch {
+          try {
+            const text = await response.text();
+            if (text) {
+              errorMessage = text;
+            }
+          } catch {
+            // Ignore body parsing errors and fall back to the status text.
+          }
+        }
+
+        throw new Error(errorMessage);
+      }
+
+      const contentType = response.headers.get('content-type') || '';
+      if (contentType.includes('application/json')) {
+        return response.json();
+      }
+
+      return null;
+    };
+
+    const loadItems = async () => {
+      setStatus(listStatusNode, 'Loading items...');
+      itemsNode.setAttribute('aria-busy', 'true');
+
+      try {
+        const payload = await fetchJson('/api/items', { method: 'GET' });
+        renderItems(normalizeItems(payload));
+        setStatus(listStatusNode, `Loaded ${normalizeItems(payload).length} item${normalizeItems(payload).length === 1 ? '' : 's'}.`);
+      } catch (error) {
+        itemsNode.innerHTML = '<div class="empty">Unable to load items right now.</div>';
+        setStatus(listStatusNode, error.message, true);
+      } finally {
+        itemsNode.setAttribute('aria-busy', 'false');
+      }
+    };
+
+    const deleteItem = async (id, button) => {
+      if (id === undefined || id === null || id === '') {
+        setStatus(formStatusNode, 'Item ID is missing, so this item cannot be deleted.', true);
+        return;
+      }
+
+      button.disabled = true;
+      setStatus(formStatusNode, 'Deleting item...');
+
+      try {
+        await fetchJson(`/api/items/${encodeURIComponent(id)}`, { method: 'DELETE' });
+        setStatus(formStatusNode, 'Item deleted.');
+        await loadItems();
+      } catch (error) {
+        setStatus(formStatusNode, error.message, true);
+      } finally {
+        button.disabled = false;
+      }
+    };
+
+    formNode.addEventListener('submit', async (event) => {
+      event.preventDefault();
+
+      const name = nameNode.value.trim();
+      const description = descriptionNode.value.trim();
+
+      if (!name || !description) {
+        setStatus(formStatusNode, 'Both name and description are required.', true);
+        return;
+      }
+
+      submitButtonNode.disabled = true;
+      setStatus(formStatusNode, 'Adding item...');
+
+      try {
+        await fetchJson('/api/items', {
+          method: 'POST',
+          body: JSON.stringify({ name, description }),
+        });
+
+        formNode.reset();
+        nameNode.focus();
+        setStatus(formStatusNode, 'Item added.');
+        await loadItems();
+      } catch (error) {
+        setStatus(formStatusNode, error.message, true);
+      } finally {
+        submitButtonNode.disabled = false;
+      }
+    });
+
+    refreshButtonNode.addEventListener('click', loadItems);
+
+    loadItems();
+  </script>
+</body>
+</html>
